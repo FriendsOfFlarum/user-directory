@@ -4,7 +4,6 @@ import IndexSidebar from 'flarum/forum/components/IndexSidebar';
 import PageStructure from 'flarum/forum/components/PageStructure';
 import ItemList from 'flarum/common/utils/ItemList';
 import listItems from 'flarum/common/helpers/listItems';
-import Select from 'flarum/common/components/Select';
 import Button from 'flarum/common/components/Button';
 import Dropdown from 'flarum/common/components/Dropdown';
 import Separator from 'flarum/common/components/Separator';
@@ -118,13 +117,27 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
       sortOptions[key] = extractText(app.translator.trans(`fof-user-directory.lib.sort.${key}`));
     }
 
+    const requestedSort = this.state.getParams().sort || app.forum.attribute<string>('userDirectoryDefaultSort');
+    // A sort the actor may not use (e.g. a last-seen sort in the URL) or a stale default setting falls back to the API's default order.
+    const activeSort = requestedSort in sortOptions ? requestedSort : 'default';
+
     items.add(
       'sort',
-      <Select
-        options={sortOptions}
-        value={this.state.getParams().sort || app.forum.attribute<string>('userDirectoryDefaultSort')}
-        onchange={this.changeParams.bind(this)}
-      />,
+      <Dropdown
+        buttonClassName="Button"
+        label={sortOptions[activeSort]}
+        accessibleToggleLabel={extractText(app.translator.trans('fof-user-directory.forum.page.sort_toggle_accessible_label'))}
+      >
+        {Object.keys(sortOptions).map((value) => {
+          const active = activeSort === value;
+
+          return (
+            <Button icon={active ? 'fas fa-check' : true} onclick={() => this.changeParams(value)} active={active}>
+              {sortOptions[value]}
+            </Button>
+          );
+        })}
+      </Dropdown>,
       100
     );
 

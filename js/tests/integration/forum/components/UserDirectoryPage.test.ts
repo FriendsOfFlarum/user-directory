@@ -28,11 +28,53 @@ describe('UserDirectoryPage toolbar', () => {
   it('splits view controls and actions into their own lists', () => {
     const page = mq(UserDirectoryPage);
 
-    expect(page).toHaveElement('.IndexPage-toolbar > ul.IndexPage-toolbar-view > li.item-sort .Select');
+    expect(page).toHaveElement('.IndexPage-toolbar > ul.IndexPage-toolbar-view > li.item-sort .Dropdown');
     expect(page).toHaveElement('.IndexPage-toolbar > ul.IndexPage-toolbar-view > li.item-filterGroups .Dropdown');
     expect(page).toHaveElement('.IndexPage-toolbar > ul.IndexPage-toolbar-view > li.item-search .UserDirectorySearchInput');
     expect(page).toHaveElement('.IndexPage-toolbar > ul.IndexPage-toolbar-action > li.item-refresh .Button--icon');
     expect(page).toHaveElement('.IndexPage-toolbar > ul.IndexPage-toolbar-action > li.item-fof-mailing > .Button');
+  });
+
+  it('offers every sort in a dropdown labelled and checked with the active one', () => {
+    const page = mq(UserDirectoryPage);
+    const sortCount = Object.keys(new UserDirectoryListState({}, 1).sortMap()).length;
+
+    expect(page).toHaveElement('.item-sort .Dropdown-toggle .Button-label:contains(fof-user-directory.lib.sort.default)');
+    expect(page.find('.item-sort .Dropdown-menu > li > button')).toHaveLength(sortCount);
+    expect(page.find('.item-sort .Dropdown-menu .fa-check')).toHaveLength(1);
+    expect(page).toHaveElement('.item-sort .Dropdown-menu button[active] .Button-icon.fa-check');
+    expect(page).toHaveElement('.item-sort .Dropdown-menu button[active] .Button-label:contains(fof-user-directory.lib.sort.default)');
+    expect(page.first('.item-sort .Dropdown-toggle').getAttribute('aria-label')).toContain(
+      'fof-user-directory.forum.page.sort_toggle_accessible_label'
+    );
+  });
+
+  it('falls back to the default sort when the requested one is not offered', () => {
+    const getParams = jest.spyOn(UserDirectoryListState.prototype, 'getParams').mockReturnValue({ sort: 'seen_recent' });
+
+    try {
+      const page = mq(UserDirectoryPage);
+
+      expect(page).toHaveElement('.item-sort .Dropdown-toggle .Button-label:contains(fof-user-directory.lib.sort.default)');
+      expect(page.find('.item-sort .Dropdown-menu .fa-check')).toHaveLength(1);
+      expect(page).toHaveElement('.item-sort .Dropdown-menu button[active] .Button-label:contains(fof-user-directory.lib.sort.default)');
+    } finally {
+      getParams.mockRestore();
+    }
+  });
+
+  it('changes to the sort picked from the dropdown', () => {
+    const changeParams = jest.spyOn(UserDirectoryPage.prototype, 'changeParams').mockImplementation(() => {});
+
+    try {
+      const page = mq(UserDirectoryPage);
+
+      page.click('.item-sort .Dropdown-menu button:contains(fof-user-directory.lib.sort.newest)');
+
+      expect(changeParams).toHaveBeenCalledWith('newest');
+    } finally {
+      changeParams.mockRestore();
+    }
   });
 
   it('shows the group filter icon as the toggle caret, beside a label', () => {
