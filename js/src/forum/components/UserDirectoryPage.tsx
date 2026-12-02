@@ -118,7 +118,8 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
     }
 
     const requestedSort = this.state.getParams().sort || app.forum.attribute<string>('userDirectoryDefaultSort');
-    const activeSort = requestedSort in sortOptions ? requestedSort : 'default';
+    const activeSort =
+      typeof requestedSort === 'string' && Object.prototype.hasOwnProperty.call(sortOptions, requestedSort) ? requestedSort : 'default';
 
     items.add(
       'sort',

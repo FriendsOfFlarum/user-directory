@@ -49,19 +49,24 @@ describe('UserDirectoryPage toolbar', () => {
     );
   });
 
-  it('falls back to the default sort when the requested one is not offered', () => {
-    const getParams = jest.spyOn(UserDirectoryListState.prototype, 'getParams').mockReturnValue({ sort: 'seen_recent' });
+  it.each(['seen_recent', 'constructor', 'toString', 'hasOwnProperty', '__proto__'])(
+    'falls back to the default sort when %s is requested',
+    (sort) => {
+      const getParams = jest.spyOn(UserDirectoryListState.prototype, 'getParams').mockReturnValue({ sort });
 
-    try {
-      const page = mq(UserDirectoryPage);
+      try {
+        let page;
 
-      expect(page).toHaveElement('.item-sort .Dropdown-toggle .Button-label:contains(fof-user-directory.lib.sort.default)');
-      expect(page.find('.item-sort .Dropdown-menu .fa-check')).toHaveLength(1);
-      expect(page).toHaveElement('.item-sort .Dropdown-menu button[active] .Button-label:contains(fof-user-directory.lib.sort.default)');
-    } finally {
-      getParams.mockRestore();
+        expect(() => (page = mq(UserDirectoryPage))).not.toThrow();
+
+        expect(page).toHaveElement('.item-sort .Dropdown-toggle .Button-label:contains(fof-user-directory.lib.sort.default)');
+        expect(page.find('.item-sort .Dropdown-menu .fa-check')).toHaveLength(1);
+        expect(page).toHaveElement('.item-sort .Dropdown-menu button[active] .Button-label:contains(fof-user-directory.lib.sort.default)');
+      } finally {
+        getParams.mockRestore();
+      }
     }
-  });
+  );
 
   it('changes to the sort picked from the dropdown', () => {
     const changeParams = jest.spyOn(UserDirectoryPage.prototype, 'changeParams').mockImplementation(() => {});
