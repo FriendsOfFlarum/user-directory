@@ -69,7 +69,7 @@ class UserDirectory
         $document->payload['apiDocument'] = $apiDocument;
 
         // Passed through so the frontend can restore the search field and sort
-        // select without re-parsing the URL itself.
+        // without re-parsing the URL itself.
         $document->payload['fofUserDirectory'] = [
             'q'    => $q,
             'sort' => $sort,

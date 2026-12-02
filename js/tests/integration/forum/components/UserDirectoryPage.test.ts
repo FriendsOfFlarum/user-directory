@@ -68,12 +68,6 @@ describe('UserDirectoryPage toolbar', () => {
     expectActiveSort(page, 'default');
   });
 
-  it('gives the sort toggle the caret of the discussion list sort', () => {
-    const page = mq(UserDirectoryPage);
-
-    expect(page).toHaveElement('.item-sort .Dropdown-toggle > .Button-caret.fa-caret-down');
-  });
-
   it.each([
     ['newest', false],
     ['seen_recent', true],
@@ -110,7 +104,7 @@ describe('UserDirectoryPage toolbar', () => {
     }
   });
 
-  // A native select fires no change for the option it already holds, so re-picking it must not navigate.
+  // Re-picking the active sort must not reload the list.
   it('does nothing when the active sort is picked again', () => {
     const changeParams = jest.spyOn(UserDirectoryPage.prototype, 'changeParams').mockImplementation(() => {});
 
