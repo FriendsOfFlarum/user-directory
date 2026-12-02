@@ -118,7 +118,6 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
     }
 
     const requestedSort = this.state.getParams().sort || app.forum.attribute<string>('userDirectoryDefaultSort');
-    // A sort the actor may not use (e.g. a last-seen sort in the URL) or a stale default setting falls back to the API's default order.
     const activeSort = requestedSort in sortOptions ? requestedSort : 'default';
 
     items.add(
