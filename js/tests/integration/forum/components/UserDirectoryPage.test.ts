@@ -22,6 +22,31 @@ beforeAll(() => {
   });
 });
 
+function withRequestedSort(sort: string, canSortByLastSeen: boolean, test: () => void): void {
+  const getParams = jest.spyOn(UserDirectoryListState.prototype, 'getParams').mockReturnValue({ sort });
+  const couldSortByLastSeen = app.forum.attribute<boolean>('userDirectoryCanSortByLastSeen');
+
+  app.forum.pushAttributes({ userDirectoryCanSortByLastSeen: canSortByLastSeen });
+
+  try {
+    test();
+  } finally {
+    getParams.mockRestore();
+    app.forum.pushAttributes({ userDirectoryCanSortByLastSeen: couldSortByLastSeen });
+  }
+}
+
+function expectActiveSort(page: ReturnType<typeof mq>, sort: string): void {
+  const label = `fof-user-directory.lib.sort.${sort}`;
+
+  expect(page).toHaveElement(`.item-sort .Dropdown-toggle .Button-label:contains(${label})`);
+  expect(page.first('.item-sort .Dropdown-toggle').getAttribute('aria-label')).toBe(
+    `${label}, fof-user-directory.forum.page.sort_toggle_accessible_label`
+  );
+  expect(page.find('.item-sort [aria-current]')).toHaveLength(1);
+  expect(page).toHaveElement(`.item-sort .Dropdown-menu li[aria-current="true"] .Button-label:contains(${label})`);
+}
+
 // The phone layout in toolbar.less targets these list items by key, and
 // flattens both lists into one row, so their keys and nesting are its contract.
 describe('UserDirectoryPage toolbar', () => {
@@ -35,18 +60,12 @@ describe('UserDirectoryPage toolbar', () => {
     expect(page).toHaveElement('.IndexPage-toolbar > ul.IndexPage-toolbar-action > li.item-fof-mailing > .Button');
   });
 
-  it('offers every sort in a dropdown labelled and checked with the active one', () => {
+  it('offers every sort in a dropdown labelled and marked with the active one', () => {
     const page = mq(UserDirectoryPage);
     const sortCount = Object.keys(new UserDirectoryListState({}, 1).sortMap()).length;
 
-    expect(page).toHaveElement('.item-sort .Dropdown-toggle .Button-label:contains(fof-user-directory.lib.sort.default)');
     expect(page.find('.item-sort .Dropdown-menu > li > button')).toHaveLength(sortCount);
-    expect(page.find('.item-sort .Dropdown-menu .fa-check')).toHaveLength(1);
-    expect(page).toHaveElement('.item-sort .Dropdown-menu button[active] .Button-icon.fa-check');
-    expect(page).toHaveElement('.item-sort .Dropdown-menu button[active] .Button-label:contains(fof-user-directory.lib.sort.default)');
-    expect(page.first('.item-sort .Dropdown-toggle').getAttribute('aria-label')).toContain(
-      'fof-user-directory.forum.page.sort_toggle_accessible_label'
-    );
+    expectActiveSort(page, 'default');
   });
 
   it('gives the sort toggle the caret of the discussion list sort', () => {
@@ -55,42 +74,25 @@ describe('UserDirectoryPage toolbar', () => {
     expect(page).toHaveElement('.item-sort .Dropdown-toggle > .Button-caret.fa-caret-down');
   });
 
-  it('marks only the active sort option with aria-current', () => {
-    const page = mq(UserDirectoryPage);
-
-    expect(page.find('.item-sort [aria-current]')).toHaveLength(1);
-    expect(page).toHaveElement('.item-sort .Dropdown-menu li[aria-current="true"] > button[active]');
-  });
-
-  it('labels the toggle with a non-default active sort', () => {
-    const getParams = jest.spyOn(UserDirectoryListState.prototype, 'getParams').mockReturnValue({ sort: 'newest' });
-
-    try {
+  it.each([
+    ['newest', false],
+    ['seen_recent', true],
+  ])('labels and marks %s when it is the active sort', (sort, canSortByLastSeen) => {
+    withRequestedSort(sort, canSortByLastSeen, () => {
       const page = mq(UserDirectoryPage);
 
-      expect(page).toHaveElement('.item-sort .Dropdown-toggle .Button-label:contains(fof-user-directory.lib.sort.newest)');
-      expect(page).toHaveElement('.item-sort .Dropdown-menu li[aria-current="true"] .Button-label:contains(fof-user-directory.lib.sort.newest)');
-    } finally {
-      getParams.mockRestore();
-    }
+      expectActiveSort(page, sort);
+    });
   });
 
   it.each(['seen_recent', 'constructor', 'toString', 'hasOwnProperty', '__proto__'])(
     'falls back to the default sort when %s is requested',
     (sort) => {
-      const getParams = jest.spyOn(UserDirectoryListState.prototype, 'getParams').mockReturnValue({ sort });
+      withRequestedSort(sort, false, () => {
+        const page = mq(UserDirectoryPage);
 
-      try {
-        let page;
-
-        expect(() => (page = mq(UserDirectoryPage))).not.toThrow();
-
-        expect(page).toHaveElement('.item-sort .Dropdown-toggle .Button-label:contains(fof-user-directory.lib.sort.default)');
-        expect(page.find('.item-sort .Dropdown-menu .fa-check')).toHaveLength(1);
-        expect(page).toHaveElement('.item-sort .Dropdown-menu button[active] .Button-label:contains(fof-user-directory.lib.sort.default)');
-      } finally {
-        getParams.mockRestore();
-      }
+        expectActiveSort(page, 'default');
+      });
     }
   );
 
@@ -108,14 +110,14 @@ describe('UserDirectoryPage toolbar', () => {
     }
   });
 
-  // Re-applying the active sort would rebuild q from the filters alone, dropping a free-text search.
+  // A native select fires no change for the option it already holds, so re-picking it must not navigate.
   it('does nothing when the active sort is picked again', () => {
     const changeParams = jest.spyOn(UserDirectoryPage.prototype, 'changeParams').mockImplementation(() => {});
 
     try {
       const page = mq(UserDirectoryPage);
 
-      page.click('.item-sort .Dropdown-menu button[active]');
+      page.click('.item-sort .Dropdown-menu li[aria-current="true"] > button');
 
       expect(changeParams).not.toHaveBeenCalled();
     } finally {
