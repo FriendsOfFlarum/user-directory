@@ -49,6 +49,13 @@ describe('UserDirectoryPage toolbar', () => {
     );
   });
 
+  it('marks only the active sort option with aria-current', () => {
+    const page = mq(UserDirectoryPage);
+
+    expect(page.find('.item-sort .Dropdown-menu button[aria-current]')).toHaveLength(1);
+    expect(page).toHaveElementAttr('.item-sort .Dropdown-menu button[active]', 'aria-current', 'true');
+  });
+
   it.each(['seen_recent', 'constructor', 'toString', 'hasOwnProperty', '__proto__'])(
     'falls back to the default sort when %s is requested',
     (sort) => {

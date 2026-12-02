@@ -140,6 +140,7 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
                 this.changeParams(value);
               }}
               active={active}
+              aria-current={active ? 'true' : undefined}
             >
               {sortOptions[value]}
             </Button>
