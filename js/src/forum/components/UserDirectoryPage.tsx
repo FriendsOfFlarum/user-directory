@@ -132,7 +132,15 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
           const active = activeSort === value;
 
           return (
-            <Button icon={active ? 'fas fa-check' : true} onclick={() => this.changeParams(value)} active={active}>
+            <Button
+              icon={active ? 'fas fa-check' : true}
+              onclick={() => {
+                if (active) return;
+
+                this.changeParams(value);
+              }}
+              active={active}
+            >
               {sortOptions[value]}
             </Button>
           );

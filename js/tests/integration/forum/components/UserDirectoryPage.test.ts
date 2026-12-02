@@ -82,6 +82,21 @@ describe('UserDirectoryPage toolbar', () => {
     }
   });
 
+  // Re-applying the active sort would rebuild q from the filters alone, dropping a free-text search.
+  it('does nothing when the active sort is picked again', () => {
+    const changeParams = jest.spyOn(UserDirectoryPage.prototype, 'changeParams').mockImplementation(() => {});
+
+    try {
+      const page = mq(UserDirectoryPage);
+
+      page.click('.item-sort .Dropdown-menu button[active]');
+
+      expect(changeParams).not.toHaveBeenCalled();
+    } finally {
+      changeParams.mockRestore();
+    }
+  });
+
   it('shows the group filter icon as the toggle caret, beside a label', () => {
     const page = mq(UserDirectoryPage);
 
