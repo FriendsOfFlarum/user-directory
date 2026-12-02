@@ -49,11 +49,30 @@ describe('UserDirectoryPage toolbar', () => {
     );
   });
 
+  it('gives the sort toggle the caret of the discussion list sort', () => {
+    const page = mq(UserDirectoryPage);
+
+    expect(page).toHaveElement('.item-sort .Dropdown-toggle > .Button-caret.fa-caret-down');
+  });
+
   it('marks only the active sort option with aria-current', () => {
     const page = mq(UserDirectoryPage);
 
-    expect(page.find('.item-sort .Dropdown-menu button[aria-current]')).toHaveLength(1);
-    expect(page).toHaveElementAttr('.item-sort .Dropdown-menu button[active]', 'aria-current', 'true');
+    expect(page.find('.item-sort [aria-current]')).toHaveLength(1);
+    expect(page).toHaveElement('.item-sort .Dropdown-menu li[aria-current="true"] > button[active]');
+  });
+
+  it('labels the toggle with a non-default active sort', () => {
+    const getParams = jest.spyOn(UserDirectoryListState.prototype, 'getParams').mockReturnValue({ sort: 'newest' });
+
+    try {
+      const page = mq(UserDirectoryPage);
+
+      expect(page).toHaveElement('.item-sort .Dropdown-toggle .Button-label:contains(fof-user-directory.lib.sort.newest)');
+      expect(page).toHaveElement('.item-sort .Dropdown-menu li[aria-current="true"] .Button-label:contains(fof-user-directory.lib.sort.newest)');
+    } finally {
+      getParams.mockRestore();
+    }
   });
 
   it.each(['seen_recent', 'constructor', 'toString', 'hasOwnProperty', '__proto__'])(

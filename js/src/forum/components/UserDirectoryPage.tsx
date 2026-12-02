@@ -6,6 +6,7 @@ import ItemList from 'flarum/common/utils/ItemList';
 import listItems from 'flarum/common/helpers/listItems';
 import Button from 'flarum/common/components/Button';
 import Dropdown from 'flarum/common/components/Dropdown';
+import SelectDropdown from 'flarum/common/components/SelectDropdown';
 import Separator from 'flarum/common/components/Separator';
 import extractText from 'flarum/common/utils/extractText';
 import setRouteWithForcedRefresh from 'flarum/common/utils/setRouteWithForcedRefresh';
@@ -123,9 +124,10 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
 
     items.add(
       'sort',
-      <Dropdown
+      <SelectDropdown
         buttonClassName="Button"
-        label={sortOptions[activeSort]}
+        caretIcon="fas fa-caret-down"
+        defaultLabel={sortOptions.default}
         accessibleToggleLabel={extractText(app.translator.trans('fof-user-directory.forum.page.sort_toggle_accessible_label'))}
       >
         {Object.keys(sortOptions).map((value) => {
@@ -140,13 +142,12 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
                 this.changeParams(value);
               }}
               active={active}
-              aria-current={active ? 'true' : undefined}
             >
               {sortOptions[value]}
             </Button>
           );
         })}
-      </Dropdown>,
+      </SelectDropdown>,
       100
     );
 
