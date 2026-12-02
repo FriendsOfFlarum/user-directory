@@ -125,6 +125,22 @@ describe('UserDirectoryPage toolbar', () => {
     }
   });
 
+  it('clears a requested sort the user cannot use when Default is picked', () => {
+    const changeParams = jest.spyOn(UserDirectoryPage.prototype, 'changeParams').mockImplementation(() => {});
+
+    try {
+      withRequestedSort('seen_recent', false, () => {
+        const page = mq(UserDirectoryPage);
+
+        page.click('.item-sort .Dropdown-menu li[aria-current="true"] > button');
+
+        expect(changeParams).toHaveBeenCalledWith('default');
+      });
+    } finally {
+      changeParams.mockRestore();
+    }
+  });
+
   it('shows the group filter icon as the toggle caret, beside a label', () => {
     const page = mq(UserDirectoryPage);
 

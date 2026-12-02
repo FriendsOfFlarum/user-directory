@@ -137,7 +137,7 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
             <Button
               icon={active ? 'fas fa-check' : true}
               onclick={() => {
-                if (active) return;
+                if (value === requestedSort) return;
 
                 this.changeParams(value);
               }}
