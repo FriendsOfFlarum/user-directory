@@ -4,9 +4,9 @@ import IndexSidebar from 'flarum/forum/components/IndexSidebar';
 import PageStructure from 'flarum/forum/components/PageStructure';
 import ItemList from 'flarum/common/utils/ItemList';
 import listItems from 'flarum/common/helpers/listItems';
-import Select from 'flarum/common/components/Select';
 import Button from 'flarum/common/components/Button';
 import Dropdown from 'flarum/common/components/Dropdown';
+import SelectDropdown from 'flarum/common/components/SelectDropdown';
 import Separator from 'flarum/common/components/Separator';
 import extractText from 'flarum/common/utils/extractText';
 import setRouteWithForcedRefresh from 'flarum/common/utils/setRouteWithForcedRefresh';
@@ -118,13 +118,36 @@ export default class UserDirectoryPage<CustomAttrs extends IUserDirectoryPageAtt
       sortOptions[key] = extractText(app.translator.trans(`fof-user-directory.lib.sort.${key}`));
     }
 
+    const requestedSort = this.state.getParams().sort || app.forum.attribute<string>('userDirectoryDefaultSort');
+    const activeSort =
+      typeof requestedSort === 'string' && Object.prototype.hasOwnProperty.call(sortOptions, requestedSort) ? requestedSort : 'default';
+
     items.add(
       'sort',
-      <Select
-        options={sortOptions}
-        value={this.state.getParams().sort || app.forum.attribute<string>('userDirectoryDefaultSort')}
-        onchange={this.changeParams.bind(this)}
-      />,
+      <SelectDropdown
+        buttonClassName="Button"
+        caretIcon="fas fa-caret-down"
+        defaultLabel={sortOptions.default}
+        accessibleToggleLabel={extractText(app.translator.trans('fof-user-directory.forum.page.sort_toggle_accessible_label'))}
+      >
+        {Object.keys(sortOptions).map((value) => {
+          const active = activeSort === value;
+
+          return (
+            <Button
+              icon={active ? 'fas fa-check' : true}
+              onclick={() => {
+                if (value === requestedSort) return;
+
+                this.changeParams(value);
+              }}
+              active={active}
+            >
+              {sortOptions[value]}
+            </Button>
+          );
+        })}
+      </SelectDropdown>,
       100
     );
 

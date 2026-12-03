@@ -19,6 +19,7 @@ fof-user-directory:
             load_more_button: => core.ref.load_more
             empty_text: We could not find any user matching your search.
             filter_button: Filter Groups
+            sort_toggle_accessible_label: Change user list sorting
             usercard:
                 discussion-count: "{count, plural, one { {count} discussion} other {{count} discussions}}"
                 post-count: "{count, plural, one { {count} post} other {{count} posts}}"

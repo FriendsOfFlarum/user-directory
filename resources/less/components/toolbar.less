@@ -23,20 +23,12 @@
             min-width: 0;
         }
 
-        // Icon-only buttons size to their icon, a few pixels short of the
-        // sort and search fields beside them.
+        // Icon-only buttons and dropdown toggles size to their content, a few
+        // pixels short of the search field beside them.
         > ul > li > .Button,
         > ul > li > .Dropdown > .Dropdown-toggle {
             min-height: 36px;
             align-items: center;
-        }
-
-        .item-sort .Select {
-            width: 200px;
-
-            .Select-input {
-                width: 100%;
-            }
         }
 
         // fof/mailing's "email everyone" button sits beside refresh, so it
@@ -70,7 +62,8 @@
                 flex: 1 1 0;
                 min-width: 0;
 
-                .Select {
+                .Dropdown,
+                .Dropdown-toggle {
                     width: 100%;
                 }
             }
