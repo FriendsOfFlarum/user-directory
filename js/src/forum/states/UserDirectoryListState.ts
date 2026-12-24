@@ -35,6 +35,8 @@ export default class UserDirectoryListState extends PaginatedListState<User, Use
     const params: PaginatedListRequestParams = {
       include: ['groups'],
       filter: this.params.filter || {},
+      // The list pages by links.next, so counting every user would be wasted.
+      page: { total: 0 },
     };
 
     const sortKey = this.params.sort || app.forum.attribute<string>('userDirectoryDefaultSort');

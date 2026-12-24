@@ -107,4 +107,19 @@ class UserDirectoryPageSizeTest extends TestCase
         $this->assertEquals(4, $third['offset']);
         $this->assertEquals(['user5'], $third['usernames']);
     }
+
+    #[Test]
+    public function the_page_is_loaded_without_counting_every_user()
+    {
+        $response = $this->send(
+            $this->request('GET', '/users', ['authenticatedAs' => 1])
+        );
+
+        preg_match('/<script id="flarum-json-payload" type="application\/json">(.+?)<\/script>/s', (string) $response->getBody(), $matches);
+
+        $document = json_decode(html_entity_decode($matches[1]), true)['apiDocument'];
+
+        $this->assertArrayNotHasKey('total', $document['meta']['page']);
+        $this->assertArrayHasKey('next', $document['links']);
+    }
 }

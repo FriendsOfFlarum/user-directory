@@ -54,7 +54,7 @@ class UserDirectory
             'filter'  => $this->buildFilter($q),
             // The users endpoint's own limit sets the page size, as the frontend's
             // "Load more" reads it back from meta.page.limit.
-            'page'    => ['number' => $page],
+            'page'    => ['number' => $page, 'total' => 0],
             'include' => 'groups',
         ]);
 
