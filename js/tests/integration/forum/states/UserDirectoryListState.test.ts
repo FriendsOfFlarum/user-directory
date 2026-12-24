@@ -74,7 +74,7 @@ describe('UserDirectoryListState with a server-rendered first page', () => {
     await state.loadNext();
 
     expect(find).toHaveBeenCalledTimes(1);
-    expect((find.mock.calls[0][1] as any).page).toEqual({ offset: expected, limit: expected });
+    expect((find.mock.calls[0][1] as any).page).toEqual({ total: 0, offset: expected, limit: expected });
   });
 });
 
@@ -106,7 +106,26 @@ describe('UserDirectoryListState with a gambit in the server-rendered query', ()
       const params = find.mock.calls[0][1] as any;
 
       expect(params.filter.q).toBe(q);
-      expect(params.page).toEqual({ offset: 0, limit: 10 });
+      expect(params.page).toEqual({ total: 0, offset: 0, limit: 10 });
     }
   });
+});
+
+test('requests every page without the total number of users', async () => {
+  app.data.apiDocument = null;
+
+  const find = jest
+    .spyOn(app.store, 'find')
+    .mockResolvedValueOnce(Object.assign([], { payload: { data: [], links: { next: 'next' }, meta: { page: { limit: 10 } } } }) as never)
+    .mockResolvedValueOnce(Object.assign([], { payload: { data: [], links: {}, meta: { page: { limit: 10 } } } }) as never);
+
+  const state = new UserDirectoryListState({});
+
+  await state.refresh();
+  expect((find.mock.lastCall![1] as any).page).toMatchObject({ total: 0, offset: 0 });
+  expect(state.hasNext()).toBe(true);
+
+  await state.loadNext();
+  expect((find.mock.lastCall![1] as any).page).toEqual({ total: 0, offset: 10, limit: 10 });
+  expect(state.hasNext()).toBe(false);
 });
